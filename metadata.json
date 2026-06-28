@@ -1,0 +1,6 @@
+{
+  "name": "Coulomb's Law Simulator",
+  "description": "شبیه‌ساز تعاملی قانون کولن برای آزمایشگاه مجازی فیزیک",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
