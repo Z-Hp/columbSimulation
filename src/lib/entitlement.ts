@@ -23,7 +23,15 @@ const ALL_CATEGORIES_GRANT = "all";
    (`/sim/coulomb/`) سرو می‌شود و کوکی ورود خودبه‌خود می‌رود. */
 const ENTITLEMENT_URL = "/api/sim/entitlement";
 
-export const UPGRADE_URL = `https://aifardainstitute.ir/dashboard/subscription?locked=${SIM_CATEGORY}`;
+/**
+ * صفحه‌ی خرید اشتراک — دکمه‌های «تهیه اشتراک» به اینجا می‌روند.
+ *
+ * ⚠️ نشانی عمداً نسبی است و نه دامنه‌ی کامل. شبیه‌ساز زیر همان
+ * دامنه‌ای سرو می‌شود که کاربر رویش است؛ با نشانی مطلق، کسی که
+ * سایت را روی localhost بالا آورده بود با یک کلیک به دامنه‌ی
+ * تولید پرت می‌شد و نشستِ محلی‌اش را از دست می‌داد.
+ */
+export const UPGRADE_URL = `/dashboard/subscription?locked=${SIM_CATEGORY}`;
 
 /** فقط برای توسعه‌ی محلی — هرگز در بیلد تولید ست نشود */
 const FORCE_PRO = import.meta.env.VITE_FORCE_PRO === "true";
