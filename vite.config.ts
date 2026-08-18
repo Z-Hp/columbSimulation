@@ -5,6 +5,11 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    /* شبیه‌ساز زیر مسیر /sim/coulomb/ سایت سرو می‌شود. بدون این،
+       فایل‌های JS و CSS از ریشه‌ی دامنه خواسته می‌شوند و ۴۰۴
+       می‌گیرند. قبلاً دستی با --base داده می‌شد؛ اینجا ثابت شد تا
+       فراموش نشود. */
+    base: '/sim/coulomb/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { RefreshCw, Eye, MoveHorizontal, Compass } from "lucide-react";
+import { RefreshCw, Eye, MoveHorizontal, Compass, Lock } from "lucide-react";
+import { useEntitlement } from "./lib/entitlement";
+import { ProBadge, ProBanner, UpgradeButton } from "./lib/ProGate";
 
 // Helper to calculate charge distribution coordinates radially inside the sphere
 function getChargePositions(chargeValue: number) {
@@ -22,6 +24,8 @@ function getChargePositions(chargeValue: number) {
 }
 
 export default function App() {
+  const { isPro } = useEntitlement();
+
   // State variables matching original simulation settings
   const [q1, setQ1] = useState<number>(4);
   const [q2, setQ2] = useState<number>(4);
@@ -32,6 +36,12 @@ export default function App() {
   const [showValues, setShowValues] = useState<boolean>(true);
   const [showCharges, setShowCharges] = useState<boolean>(true);
   const [showRuler, setShowRuler] = useState<boolean>(true);
+
+  /* ⚠️ تیک کاربر و آنچه واقعاً نشان داده می‌شود از هم جدا شده‌اند.
+     مجوز با تأخیر می‌رسد، پس نمی‌توان مقدار اولیه‌ی state را روی
+     آن بنا کرد؛ وگرنه بخش قفل برای یک لحظه باز دیده می‌شود. */
+  const valuesOn = showValues && isPro;
+  const rulerOn = showRuler && isPro;
 
   // Dragging state and ref
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -188,6 +198,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col justify-between overflow-x-hidden p-2 sm:p-4 text-slate-800">
+      {!isPro && (
+        <div className="max-w-6xl w-full mx-auto">
+          <ProBanner features="جابه‌جایی گوی‌ها، تغییر بار و مشاهده‌ی بردار نیرو باز است. محاسبه‌ی عددی نیرو، مقادیر روی گوی‌ها و خط‌کش اندازه‌گیری با اشتراک باز می‌شود." />
+        </div>
+      )}
+
       {/* Container wrapper resembling a PhET simulation window */}
       <div className="max-w-6xl w-full mx-auto phet-bg border-4 border-slate-700 rounded-3xl shadow-2xl flex flex-col justify-between min-h-[85vh] relative overflow-hidden">
         
@@ -206,6 +222,21 @@ export default function App() {
               </span>
             </div>
             
+            {!isPro ? (
+              /* هسته‌ی کمّیِ درس — بدون اشتراک عدد نشان داده نمی‌شود.
+                 خودِ شبیه‌ساز و بردارها باز می‌مانند تا رفتار کیفی
+                 (رانش و ربایش) قابل مشاهده باشد. */
+              <div className="flex flex-col items-center gap-2 py-3 text-center">
+                <div className="flex items-center gap-2 text-sm font-black text-amber-900">
+                  <Lock className="h-4 w-4" />
+                  محاسبه‌ی زنده‌ی نیرو و خواندن مقدار عددی
+                </div>
+                <p className="text-xs font-bold text-slate-600">
+                  با اشتراک، فرمول جای‌گذاری‌شده و اندازه‌ی نیرو لحظه‌به‌لحظه نشان داده می‌شود
+                </p>
+                <UpgradeButton label="باز کردن محاسبات" />
+              </div>
+            ) : (
             <div className="flex flex-col sm:flex-row justify-around items-center gap-4 py-1">
               {/* Dynamic math formula in isolated LTR box with explicit scientific notation */}
               <div className="flex flex-col items-center" dir="ltr">
@@ -231,6 +262,7 @@ export default function App() {
                 </div>
               </div>
             </div>
+            )}
           </div>
 
           {/* Right Options Panel: Checkboxes (Matches PhET right column) */}
@@ -245,15 +277,17 @@ export default function App() {
               />
               <span>نمایش بردارهای نیرو (F⃗)</span>
             </label>
-            <label className="flex items-center gap-3 cursor-pointer text-sm font-bold">
+            <label className={`flex items-center gap-3 text-sm font-bold ${isPro ? "cursor-pointer" : "cursor-not-allowed opacity-60"}`}>
               <input
                 type="checkbox"
-                checked={showValues}
+                checked={valuesOn}
+                disabled={!isPro}
                 onChange={(e) => setShowValues(e.target.checked)}
                 className="phet-checkbox"
                 id="show-values-check"
               />
               <span>نمایش مقادیر عددی روی گوی‌ها</span>
+              {!isPro && <ProBadge />}
             </label>
             <label className="flex items-center gap-3 cursor-pointer text-sm font-bold">
               <input
@@ -265,15 +299,17 @@ export default function App() {
               />
               <span>نمایش توزیع بار روی پوسته‌ گوی‌ها</span>
             </label>
-            <label className="flex items-center gap-3 cursor-pointer text-sm font-bold">
+            <label className={`flex items-center gap-3 text-sm font-bold ${isPro ? "cursor-pointer" : "cursor-not-allowed opacity-60"}`}>
               <input
                 type="checkbox"
-                checked={showRuler}
+                checked={rulerOn}
+                disabled={!isPro}
                 onChange={(e) => setShowRuler(e.target.checked)}
                 className="phet-checkbox"
                 id="show-ruler-check"
               />
               <span>خط‌کش اندازه‌گیری مدرج</span>
+              {!isPro && <ProBadge />}
             </label>
           </div>
         </div>
@@ -327,7 +363,7 @@ export default function App() {
             </g>
 
             {/* Static Ruler (Toggleable) */}
-            {showRuler && (
+            {rulerOn && (
               <g id="ruler-group" className="transition-opacity duration-200">
                 {/* Wooden/Yellowish PhET Ruler style */}
                 <rect x="150" y="310" width="500" height="35" fill="#fef08a" stroke="#ca8a04" strokeWidth="2" rx="4" />
@@ -399,7 +435,7 @@ export default function App() {
                     strokeWidth="4.5"
                     markerEnd="url(#arrow-vec)"
                   />
-                  <text
+                  {valuesOn && <text
                     x={text1.x}
                     y="142"
                     textAnchor="middle"
@@ -409,7 +445,7 @@ export default function App() {
                     style={{ direction: "ltr", unicodeBidi: "embed" }}
                   >
                     {force.toFixed(1)} N
-                  </text>
+                  </text>}
                 </g>
 
                 {/* Force Vector on Sphere 2 (Draggable) */}
@@ -423,7 +459,7 @@ export default function App() {
                     strokeWidth="4.5"
                     markerEnd="url(#arrow-vec)"
                   />
-                  <text
+                  {valuesOn && <text
                     x={text2.x}
                     y="142"
                     textAnchor="middle"
@@ -433,7 +469,7 @@ export default function App() {
                     style={{ direction: "ltr", unicodeBidi: "embed" }}
                   >
                     {force.toFixed(1)} N
-                  </text>
+                  </text>}
                 </g>
               </>
             )}
@@ -464,7 +500,7 @@ export default function App() {
 
               {/* Fixed label above */}
               <text x="150" y="115" textAnchor="middle" fontSize="12" fontWeight="black" fill="#1e293b">گوی ۱ (ثابت)</text>
-              {showValues && (
+              {valuesOn && (
                 <text x="150" y="98" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#be123c" style={{ direction: "ltr", unicodeBidi: "embed" }}>
                   {q1 > 0 ? "+" : ""}{q1} µC
                 </text>
@@ -502,7 +538,7 @@ export default function App() {
 
               {/* Floating label above */}
               <text x={xDraggable} y="115" textAnchor="middle" fontSize="12" fontWeight="black" fill="#1e293b">گوی ۲ (متحرک)</text>
-              {showValues && (
+              {valuesOn && (
                 <text x={xDraggable} y="98" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#2563eb" style={{ direction: "ltr", unicodeBidi: "embed" }}>
                   {q2 > 0 ? "+" : ""}{q2} µC
                 </text>
